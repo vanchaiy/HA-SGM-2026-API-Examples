@@ -99,13 +99,12 @@ function handleSgmWebhook(?array $data): void {
         exit;
     }
 
+    // SGM ยิง webhook เฉพาะ 4 สถานะนี้ (Carlink ไม่ส่งผ่าน webhook)
     $labels = [
-        'open'       => ['ON' => '🟢 ประตูเปิดแล้ว',      'OFF' => ''],
-        'closed'     => ['ON' => '🔒 ประตูปิดสนิท',        'OFF' => ''],
-        'opening'    => ['ON' => '🔄 ประตูกำลังเปิด...',   'OFF' => ''],
-        'closing'    => ['ON' => '🔄 ประตูกำลังปิด...',    'OFF' => ''],
-        'car_open'   => ['ON' => '🚗 รถผ่านจากฝั่งเปิด',  'OFF' => ''],
-        'car_closed' => ['ON' => '🚗 รถผ่านจากฝั่งปิด',   'OFF' => ''],
+        'open'    => ['ON' => '🟢 ประตูเปิดแล้ว',    'OFF' => ''],
+        'closed'  => ['ON' => '🔒 ประตูปิดสนิท',      'OFF' => ''],
+        'opening' => ['ON' => '🔄 ประตูกำลังเปิด...', 'OFF' => ''],
+        'closing' => ['ON' => '🔄 ประตูกำลังปิด...',  'OFF' => ''],
     ];
 
     $label = $labels[$sensor][$state] ?? "{$sensor} = {$state}";

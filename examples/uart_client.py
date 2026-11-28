@@ -25,12 +25,17 @@ import sys
 BAUD = 115200
 
 SENSOR_LABELS = {
-    "open":       "ประตูเปิดแล้ว",
-    "closed":     "ประตูปิดสนิท",
-    "opening":    "กำลังเปิด",
-    "closing":    "กำลังปิด",
-    "car_open":   "รถผ่านฝั่งเปิด",
-    "car_closed": "รถผ่านฝั่งปิด",
+    "open":    "ประตูเปิดแล้ว",
+    "closed":  "ประตูปิดสนิท",
+    "opening": "กำลังเปิด",
+    "closing": "กำลังปิด",
+}
+
+# Carlink status (string 3 สถานะ ที่ SGM ส่งมาใน field "carlink")
+CARLINK_LABELS = {
+    "Not installed": "ไม่มีโมดูล",
+    "Connected":     "เสียบ USB",
+    "Removed":       "ถอด",
 }
 
 COMMANDS = {
@@ -80,6 +85,9 @@ def format_sensor(data: dict) -> str:
             continue
         mark = "ON " if val else "off"
         lines.append(f"  {key:<12}: {mark}  ({label})")
+    carlink = data.get("carlink")
+    if carlink is not None:
+        lines.append(f"  {'carlink':<12}: {carlink}  ({CARLINK_LABELS.get(carlink, carlink)})")
     return "\n".join(lines)
 
 

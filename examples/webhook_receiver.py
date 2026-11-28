@@ -16,13 +16,12 @@ app = Flask(__name__)
 # ใส่ token เดียวกับที่ตั้งใน SGM (หรือปล่อยว่างถ้าไม่ใช้ token)
 WEBHOOK_TOKEN = os.environ.get("WEBHOOK_TOKEN", "")
 
+# SGM ยิง webhook เฉพาะ 4 สถานะนี้ (Carlink ไม่ส่งผ่าน webhook)
 SENSOR_LABELS = {
-    "open":       "ประตูเปิดแล้ว",
-    "closed":     "ประตูปิดสนิท",
-    "opening":    "ประตูกำลังเปิด",
-    "closing":    "ประตูกำลังปิด",
-    "car_open":   "รถผ่านฝั่งเปิด",
-    "car_closed": "รถผ่านฝั่งปิด",
+    "open":    "ประตูเปิดแล้ว",
+    "closed":  "ประตูปิดสนิท",
+    "opening": "ประตูกำลังเปิด",
+    "closing": "ประตูกำลังปิด",
 }
 
 
@@ -58,12 +57,14 @@ def webhook():
 def on_sensor_on(device, sensor, label, ip):
     """เรียกเมื่อ sensor เปลี่ยนเป็น ON — ใส่ logic แจ้งเตือนได้ที่นี่"""
     print(f"  ⚡  ALERT: {label}")
-    # ตัวอย่างส่ง LINE Notify:
+    # ตัวอย่างส่งเข้า LINE ด้วย Messaging API (push)
+    # หมายเหตุ: LINE Notify ปิดบริการแล้ว (มี.ค. 2025) — ใช้ Messaging API แทน
     # import requests
     # requests.post(
-    #     "https://notify-api.line.me/api/notify",
-    #     headers={"Authorization": "Bearer YOUR_LINE_NOTIFY_TOKEN"},
-    #     data={"message": f"\n{label}\nDevice: {device}"},
+    #     "https://api.line.me/v2/bot/message/push",
+    #     headers={"Authorization": "Bearer YOUR_CHANNEL_ACCESS_TOKEN"},
+    #     json={"to": "YOUR_USER_OR_GROUP_ID",
+    #           "messages": [{"type": "text", "text": f"{label}\nDevice: {device}"}]},
     # )
 
 

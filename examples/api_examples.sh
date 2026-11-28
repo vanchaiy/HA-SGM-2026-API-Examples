@@ -33,10 +33,10 @@ curl -s -X POST "http://$IP/api/press?button=stop" \
      -H "TOKEN: $TOKEN" | python3 -m json.tool
 
 # ─────────────────────────────────────────
-# GET /api/token — ดึง token ด้วย secret
+# GET /token — ดึง token ด้วย secret (LAN only)
 # ─────────────────────────────────────────
 echo -e "\n=== Get Token ==="
-curl -s "http://$IP/api/token?secret=your_secret_here" | python3 -m json.tool
+curl -s "http://$IP/token?secret=your_secret_here" | python3 -m json.tool
 
 # ─────────────────────────────────────────
 # WebSocket — ทดสอบด้วย wscat (npm i -g wscat)

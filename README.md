@@ -35,7 +35,7 @@
 | [`examples/api_examples.sh`](examples/api_examples.sh) | REST API | curl commands ครบทุก endpoint |
 | [`examples/uart_client.py`](examples/uart_client.py) | UART | Python client คุยกับ SGM ผ่าน Serial |
 | [`examples/uart_arduino/uart_arduino.ino`](examples/uart_arduino/uart_arduino.ino) | UART | Arduino client สำหรับต่อกันเป็น hardware |
-| [`examples/webhook_line.example.php`](examples/webhook_line.example.php) | Webhook + LINE | รับ webhook แล้วส่ง LINE Notify |
+| [`examples/webhook_line.example.php`](examples/webhook_line.example.php) | Webhook + LINE | รับ webhook แล้วส่งเข้า LINE group (Messaging API) |
 
 ---
 
@@ -129,14 +129,16 @@ curl -X POST "http://$IP/token" \
 
 ```json
 {
-  "open":       false,
-  "closed":     true,
-  "opening":    false,
-  "closing":    false,
-  "car_open":   false,
-  "car_closed": false
+  "open":    false,
+  "closed":  true,
+  "opening": false,
+  "closing": false,
+  "carlink": "Removed"
 }
 ```
+
+> `carlink` เป็น string 3 สถานะ: `"Not installed"` (ไม่มีโมดูล) · `"Connected"` (เสียบ USB) · `"Removed"` (ถอด)  
+> *(เวอร์ชันก่อนหน้าใช้ `car_open` / `car_closed` แบบ boolean — ปัจจุบันรวมเป็น `carlink` แล้ว)*
 
 ### Response: `/api/info`
 
@@ -153,7 +155,8 @@ curl -X POST "http://$IP/token" \
   "mqtt_connected": true,
   "webhook_url":    "https://example.com/webhook",
   "uptime_s":       3600,
-  "fw_version":     "ha-sgm-2026-acdc-2.2-esp32-1.0.0"
+  "fw_version":     "ha-sgm-2026-acdc-esp32-1.3.1",
+  "ota":            "web+github"
 }
 ```
 
@@ -242,7 +245,7 @@ const CONFIG = {
 
 ---
 
-## 3 · LINE LIFF App
+## 4 · LINE LIFF App
 
 **ไฟล์:** [`examples/liff_smartgate.html`](examples/liff_smartgate.html)
 
@@ -279,23 +282,22 @@ const CONFIG = {
 
 ---
 
-## 4 · WebSocket (Raw Client)
+## 5 · WebSocket (Raw Client)
 
 ```
 URL: ws://<IP>:81/
 URL (มี token): ws://<IP>:81/?token=<TOKEN>
 ```
 
-ESP32 push JSON ทุกครั้งที่ sensor เปลี่ยนสถานะ:
+ESP32 push JSON ทุกครั้งที่ sensor เปลี่ยนสถานะ (field เดียวกับ `/api/sensor`):
 
 ```json
 {
-  "open":       false,
-  "closed":     true,
-  "opening":    false,
-  "closing":    false,
-  "car_open":   false,
-  "car_closed": false
+  "open":    false,
+  "closed":  true,
+  "opening": false,
+  "closing": false,
+  "carlink": "Removed"
 }
 ```
 
@@ -312,7 +314,7 @@ wscat -c "ws://192.168.1.80:81/?token=your_token"
 
 ---
 
-## 5 · Webhook
+## 6 · Webhook
 
 SGM ส่ง HTTP POST ทุกครั้งที่ sensor เปลี่ยนสถานะ
 
@@ -333,8 +335,9 @@ SGM ส่ง HTTP POST ทุกครั้งที่ sensor เปลี่
 | `closed`     | ประตูปิดสนิท |
 | `opening`    | กำลังเปิด |
 | `closing`    | กำลังปิด |
-| `car_open`   | รถผ่านฝั่งเปิด |
-| `car_closed` | รถผ่านฝั่งปิด |
+
+> Webhook ยิงเฉพาะ 4 สถานะข้างบน (`open` / `closed` / `opening` / `closing`)  
+> สถานะ Carlink ไม่ได้ส่งผ่าน webhook — ดูได้จาก `/api/sensor`, WebSocket หรือ UART (`carlink`)
 
 **ตั้งค่า:** WiFiManager Config Portal → กรอก Webhook URL และ Secret
 
@@ -345,11 +348,13 @@ pip install flask
 WEBHOOK_TOKEN=your_token python examples/webhook_receiver.py
 ```
 
-**LINE Notify:** [`examples/webhook_line.example.php`](examples/webhook_line.example.php)
+**LINE (Messaging API push):** [`examples/webhook_line.example.php`](examples/webhook_line.example.php)
+
+> หมายเหตุ: LINE Notify ปิดบริการแล้ว (มี.ค. 2025) — ตัวอย่างนี้ใช้ **Messaging API** (push เข้า group) แทน
 
 ---
 
-## 6 · UART Serial
+## 7 · UART Serial
 
 ควบคุมผ่าน Serial โดยตรง ไม่ต้องใช้ WiFi  
 **UART0 · GPIO1=TX / GPIO3=RX · 115200 baud**
@@ -369,10 +374,12 @@ WEBHOOK_TOKEN=your_token python examples/webhook_receiver.py
 
 ```
 READY ip=192.168.1.80
-{"open":false,"closed":true,...,"status":"closed"}
+{"open":false,"closed":true,"opening":false,"closing":false,"carlink":"Removed","status":"closed"}
 OK:open
 ERR:unknown:xyz
 ```
+
+> UART JSON มี field `carlink` + `status` เพิ่มจาก `/api/sensor` (`status` = closed / open / opening / closing)
 
 ### Python Client
 
@@ -421,4 +428,4 @@ Hotspot-SmartGate-xxxx   (xxxx = 4 หลัก hex จาก MAC)
 
 ---
 
-*HA-SGM-2026 · ESP32 Smart Gate · WebSocket · Webhook · UART · Home Assistant · MQTT · LINE Notify · IoT · ประตูอัตโนมัติ · Wanchai DIY*
+*HA-SGM-2026 · ESP32 Smart Gate · WebSocket · Webhook · UART · Home Assistant · MQTT · LINE Messaging API · IoT · ประตูอัตโนมัติ · Wanchai DIY*
